@@ -1,13 +1,12 @@
 import * as vscode from 'vscode';
-import { exec } from 'child_process';
-import * as path from 'path';
+import { execFile } from 'child_process';
 
 /**
  * 执行命令并返回 Promise
  */
-function execAsync(command: string): Promise<{ stdout: string; stderr: string }> {
+function execFileAsync(file: string, args: string[] = []): Promise<{ stdout: string; stderr: string }> {
     return new Promise((resolve, reject) => {
-        exec(command, (error, stdout, stderr) => {
+        execFile(file, args, (error, stdout, stderr) => {
             if (error) {
                 reject(error);
             } else {
@@ -15,6 +14,14 @@ function execAsync(command: string): Promise<{ stdout: string; stderr: string }>
             }
         });
     });
+}
+
+function getCodexPath(): string {
+    const config = vscode.workspace.getConfiguration('codexTrigger');
+    const inspected = config.inspect<string>('codexPath');
+    const userValue = inspected?.globalValue?.trim();
+
+    return userValue || 'codex';
 }
 
 /**
@@ -28,7 +35,7 @@ async function activateCodexWindow(): Promise<boolean> {
         // macOS: 检查 Codex 是否正在运行
         let isRunning = false;
         try {
-            const { stdout } = await execAsync('pgrep -x "Codex"');
+            const { stdout } = await execFileAsync('pgrep', ['-x', 'Codex']);
             isRunning = stdout.trim().length > 0;
         } catch {
             isRunning = false;
@@ -36,7 +43,7 @@ async function activateCodexWindow(): Promise<boolean> {
 
         // 使用 open 命令激活应用（能恢复最小化窗口，速度也快）
         try {
-            await execAsync('open -a "Codex"');
+            await execFileAsync('open', ['-a', 'Codex']);
         } catch (error) {
             console.log('Failed to activate Codex:', error);
         }
@@ -47,22 +54,32 @@ async function activateCodexWindow(): Promise<boolean> {
         // Windows: 检查 Codex 是否正在运行
         let isRunning = false;
         try {
-            const { stdout } = await execAsync('powershell -Command "Get-Process -Name Codex -ErrorAction SilentlyContinue"');
+            const { stdout } = await execFileAsync('powershell', [
+                '-NoProfile',
+                '-NonInteractive',
+                '-Command',
+                'Get-Process -Name Codex -ErrorAction SilentlyContinue'
+            ]);
             isRunning = stdout.trim().length > 0;
         } catch {
             isRunning = false;
         }
 
-        const activateCommand = `powershell -Command "
+        const activateScript = `
 $process = Get-Process -Name 'Codex' -ErrorAction SilentlyContinue
 if ($process) {
     (New-Object -ComObject WScript.Shell).AppActivate('Codex')
 } else {
     Start-Process 'Codex'
 }
-"`;
+`;
         try {
-            await execAsync(activateCommand);
+            await execFileAsync('powershell', [
+                '-NoProfile',
+                '-NonInteractive',
+                '-Command',
+                activateScript
+            ]);
         } catch (error) {
             console.log('Failed to activate Codex window on Windows');
         }
@@ -72,14 +89,14 @@ if ($process) {
         // Linux
         let isRunning = false;
         try {
-            const { stdout } = await execAsync('pgrep -x "codex"');
+            const { stdout } = await execFileAsync('pgrep', ['-x', 'codex']);
             isRunning = stdout.trim().length > 0;
         } catch {
             isRunning = false;
         }
 
         try {
-            await execAsync('wmctrl -a "Codex"');
+            await execFileAsync('wmctrl', ['-a', 'Codex']);
         } catch (error) {
             console.log('wmctrl not available or Codex window not found');
         }
@@ -89,9 +106,9 @@ if ($process) {
 }
 
 export function activate(context: vscode.ExtensionContext) {
-    console.log('Codex Opener extension is now active');
+    console.log('Codex Trigger extension is now active');
 
-    const disposable = vscode.commands.registerCommand('codexOpener.openProject', async () => {
+    const disposable = vscode.commands.registerCommand('codexTrigger.openProject', async () => {
         // 获取当前工作区文件夹
         const workspaceFolders = vscode.workspace.workspaceFolders;
 
@@ -103,9 +120,8 @@ export function activate(context: vscode.ExtensionContext) {
         // 获取第一个工作区路径
         const workspacePath = workspaceFolders[0].uri.fsPath;
 
-        // 获取配置中的 codex 路径
-        const config = vscode.workspace.getConfiguration('codexOpener');
-        const codexPath = config.get<string>('codexPath') || 'codex';
+        // 获取用户配置中的 codex 路径
+        const codexPath = getCodexPath();
 
         try {
             // 1. 先激活 Codex 窗口（包括从最小化状态恢复）
@@ -118,8 +134,7 @@ export function activate(context: vscode.ExtensionContext) {
             }
 
             // 3. 执行 codex app 命令打开项目
-            const command = `"${codexPath}" app "${workspacePath}"`;
-            const { stdout, stderr } = await execAsync(command);
+            const { stdout, stderr } = await execFileAsync(codexPath, ['app', workspacePath]);
 
             if (stderr) {
                 console.error(`stderr: ${stderr}`);

@@ -3,7 +3,7 @@
   "configVersion": 1,
   "workspaces": {
     "": {
-      "name": "codex-opener",
+      "name": "codex-trigger",
       "devDependencies": {
         "@types/node": "^20.x",
         "@types/vscode": "^1.85.0",

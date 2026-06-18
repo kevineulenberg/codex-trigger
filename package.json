@@ -1,20 +1,20 @@
 {
-  "name": "codex-opener",
-  "displayName": "Codex Opener",
+  "name": "codex-trigger",
+  "displayName": "Codex Trigger",
   "description": "Open current project in Codex desktop app with one click",
   "version": "1.0.1",
-  "publisher": "Jaeger",
+  "publisher": "kevineulenberg",
   "author": {
-    "name": "Jaeger"
+    "name": "Kevin Eulenberg"
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/jae-jae/codex-opener.git"
+    "url": "https://github.com/kevineulenberg/codex-trigger.git"
   },
   "bugs": {
-    "url": "https://github.com/jae-jae/codex-opener/issues"
+    "url": "https://github.com/kevineulenberg/codex-trigger/issues"
   },
-  "homepage": "https://github.com/jae-jae/codex-opener#readme",
+  "homepage": "https://github.com/kevineulenberg/codex-trigger#readme",
   "engines": {
     "vscode": "^1.85.0"
   },
@@ -22,15 +22,15 @@
     "Other"
   ],
   "activationEvents": [
-    "onStartupFinished"
+    "onCommand:codexTrigger.openProject"
   ],
   "main": "./out/extension.js",
   "icon": "media/icon.png",
   "contributes": {
     "commands": [
       {
-        "command": "codexOpener.openProject",
-        "title": "Open in Codex Desktop",
+        "command": "codexTrigger.openProject",
+        "title": "Trigger Codex Desktop",
         "icon": {
           "light": "media/codex-icon.svg",
           "dark": "media/codex-icon.svg"
@@ -40,19 +40,19 @@
     "menus": {
       "editor/title": [
         {
-          "command": "codexOpener.openProject",
+          "command": "codexTrigger.openProject",
           "group": "navigation@1",
           "when": "workspaceFolderCount >= 1"
         }
       ]
     },
     "configuration": {
-      "title": "Codex Opener",
+      "title": "Codex Trigger",
       "properties": {
-        "codexOpener.codexPath": {
+        "codexTrigger.codexPath": {
           "type": "string",
           "default": "codex",
-          "description": "Path to codex CLI executable"
+          "description": "Path to codex CLI executable. For security, only user settings are used."
         }
       }
     }

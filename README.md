@@ -2,18 +2,7 @@
   <img src="images/screenshot.png" alt="Screenshot">
 </div>
 
-[中文](https://zdoc.app/zh/jae-jae/codex-opener) | 
-[Deutsch](https://zdoc.app/de/jae-jae/codex-opener) | 
-[English](https://zdoc.app/en/jae-jae/codex-opener) | 
-[Español](https://zdoc.app/es/jae-jae/codex-opener) | 
-[français](https://zdoc.app/fr/jae-jae/codex-opener) | 
-[日本語](https://zdoc.app/ja/jae-jae/codex-opener) | 
-[한국어](https://zdoc.app/ko/jae-jae/codex-opener) | 
-[Português](https://zdoc.app/pt/jae-jae/codex-opener) | 
-[Русский](https://zdoc.app/ru/jae-jae/codex-opener) | 
-
-
-# Codex Opener
+# Codex Trigger
 
 A VS Code extension that adds a button to open your current project in [Codex](https://github.com/openai/codex) desktop app with one click.
 
@@ -30,17 +19,17 @@ A VS Code extension that adds a button to open your current project in [Codex](h
 
 ### From Marketplace
 
-Search **"Codex Opener"** in VS Code Extensions marketplace, or click:
+Search **"Codex Trigger"** in VS Code Extensions marketplace, or click:
 
-- [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=Jaeger.codex-opener)
-- [Open VSX Registry](https://open-vsx.org/extension/Jaeger/codex-opener)
+- [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=kevineulenberg.codex-trigger)
+- [Open VSX Registry](https://open-vsx.org/extension/kevineulenberg/codex-trigger)
 
 ### From Releases
 
-Download the latest `.vsix` file from [Releases](https://github.com/jae-jae/codex-opener/releases) and install:
+Download the latest `.vsix` file from [Releases](https://github.com/kevineulenberg/codex-trigger/releases) and install:
 
 ```bash
-code --install-extension codex-opener-*.vsix
+code --install-extension codex-trigger-*.vsix
 ```
 
 ## Requirements
@@ -58,7 +47,9 @@ code --install-extension codex-opener-*.vsix
 
 | Setting | Default | Description |
 |---------|---------|-------------|
-| `codexOpener.codexPath` | `codex` | Path to codex CLI executable |
+| `codexTrigger.codexPath` | `codex` | Path to codex CLI executable |
+
+For security, `codexTrigger.codexPath` is read only from user settings. Workspace and workspace folder values are ignored so untrusted projects cannot override the executable that is launched.
 
 ## License
 
